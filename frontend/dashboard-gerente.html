@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Gerente - Disfrazarte</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <h4>Disfrazarte</h4>
+      <small>Panel Gerente</small>
+    </div>
+    <nav>
+      <a href="dashboard-gerente.html" class="nav-link active"><i class="bi bi-house-door"></i> Dashboard</a>
+      <a href="cotizaciones.html" class="nav-link"><i class="bi bi-file-text"></i> Cotizaciones</a>
+      <a href="ventas.html" class="nav-link"><i class="bi bi-cart"></i> Ventas / POS</a>
+      <a href="inventario.html" class="nav-link"><i class="bi bi-box-seam"></i> Inventario</a>
+      <a href="reportes.html" class="nav-link"><i class="bi bi-bar-chart"></i> Reportes</a>
+      <a href="empleados.html" class="nav-link"><i class="bi bi-people"></i> Empleados</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="userAvatar">G</div>
+        <div>
+          <div class="user-name" id="userName">Gerente</div>
+          <div class="user-role" id="userRole">GERENTE</div>
+        </div>
+      </div>
+      <hr class="my-2" style="border-color: rgba(255,255,255,0.1);">
+      <a href="#" class="nav-link" id="logoutBtn"><i class="bi bi-box-arrow-left"></i> Cerrar sesión</a>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="page-header">
+      <div>
+        <button class="sidebar-toggle" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+        <h2>Dashboard Gerencial</h2>
+      </div>
+      <div>
+        <span class="text-muted" id="fechaActual"></span>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <div class="stat-card purple">
+            <i class="bi bi-file-text stat-icon"></i>
+            <div class="stat-number" id="pendientesCount">0</div>
+            <div class="stat-label">Cotizaciones Pendientes</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="stat-card green">
+            <i class="bi bi-gear stat-icon"></i>
+            <div class="stat-number" id="produccionCount">0</div>
+            <div class="stat-label">En Producción</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="stat-card gold">
+            <i class="bi bi-currency-dollar stat-icon"></i>
+            <div class="stat-number" id="ventasMes">$0</div>
+            <div class="stat-label">Ventas del Mes</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="stat-card red">
+            <i class="bi bi-exclamation-triangle stat-icon"></i>
+            <div class="stat-number" id="alertasCount">0</div>
+            <div class="stat-label">Alertas Stock Bajo</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-8">
+          <div class="card">
+            <div class="card-header">Ventas de los Últimos Días</div>
+            <div class="card-body">
+              <canvas id="ventasChart" height="250"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card">
+            <div class="card-header">Alertas de Stock</div>
+            <div class="card-body p-0">
+              <div id="alertasList" class="list-group list-group-flush">
+                <div class="list-group-item text-center text-muted">Cargando...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard-gerente.js"></script>
+</body>
+</html>

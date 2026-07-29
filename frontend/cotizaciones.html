@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cotizaciones - Disfrazarte</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <h4>Disfrazarte</h4>
+      <small id="sidebarRoleLabel">Panel</small>
+    </div>
+    <nav id="sidebarNav"></nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="userAvatar">U</div>
+        <div>
+          <div class="user-name" id="userName">Usuario</div>
+          <div class="user-role" id="userRole">ROL</div>
+        </div>
+      </div>
+      <hr class="my-2" style="border-color: rgba(255,255,255,0.1);">
+      <a href="#" class="nav-link" id="logoutBtn"><i class="bi bi-box-arrow-left"></i> Cerrar sesión</a>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="page-header">
+      <div>
+        <button class="sidebar-toggle" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+        <h2>Cotizaciones</h2>
+      </div>
+      <div>
+        <button class="btn btn-primary" onclick="abrirNuevaCotizacion()"><i class="bi bi-plus-circle"></i> Nueva Cotización</button>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <div class="card mb-4">
+        <div class="card-body">
+          <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+              <label class="form-label">Estado</label>
+              <select class="form-select" id="filtroEstado">
+                <option value="">Todos</option>
+                <option value="PENDIENTE">Pendiente</option>
+                <option value="APROBADA">Aprobada</option>
+                <option value="EN_PRODUCCION">En Producción</option>
+                <option value="FACTURADA">Facturada</option>
+                <option value="CANCELADA">Cancelada</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Buscar</label>
+              <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" class="form-control" id="searchCliente" placeholder="Cliente o documento...">
+              </div>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+              <button class="btn btn-primary" onclick="cargarCotizaciones()"><i class="bi bi-funnel"></i> Filtrar</button>
+              <button class="btn btn-outline-secondary" onclick="limpiarFiltros()">Limpiar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Documento</th>
+                <th>Cliente</th>
+                <th>Personaje</th>
+                <th>Vendedor</th>
+                <th>Total Est.</th>
+                <th>Estado</th>
+                <th>Fecha</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="cotizacionesTableBody">
+              <tr><td colspan="8" class="text-center text-muted">Cargando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Nueva Cotización -->
+  <div class="modal fade" id="nuevaCotizacionModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Nueva Cotización</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div id="cotizacionError" class="alert alert-danger d-none"></div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Número Documento *</label>
+              <input type="text" class="form-control" id="txtNumeroDoc" placeholder="COT-001">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Cliente *</label>
+              <select class="form-select" id="selCliente">
+                <option value="">Seleccionar...</option>
+              </select>
+              <button type="button" class="btn btn-sm btn-outline-primary mt-1" onclick="abrirAltaCliente()">+ Nuevo Cliente</button>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Personaje *</label>
+              <input type="text" class="form-control" id="txtPersonaje" placeholder="Ej: Mickey Mouse">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Tamaño *</label>
+              <select class="form-select" id="selTamano">
+                <option value="Pequeño">Pequeño</option>
+                <option value="Mediano" selected>Mediano</option>
+                <option value="Grande">Grande</option>
+                <option value="Extra Grande">Extra Grande</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Especificaciones</label>
+              <textarea class="form-control" id="txtEspecificaciones" rows="2"></textarea>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Total Estimado</label>
+              <input type="number" class="form-control" id="txtTotalEstimado" step="0.01" min="0" value="0">
+            </div>
+            <div class="col-12">
+              <hr>
+              <h6>Materiales Requeridos</h6>
+              <div id="materialesContainer">
+                <div class="row g-2 mb-2 material-row">
+                  <div class="col-md-6">
+                    <select class="form-select material-select" style="width:100%">
+                      <option value="">Seleccionar material...</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <input type="number" class="form-control material-cantidad" placeholder="Metros" step="0.01" min="0">
+                  </div>
+                  <div class="col-md-2">
+                    <button class="btn btn-danger btn-sm w-100" onclick="eliminarMaterialRow(this)"><i class="bi bi-trash"></i></button>
+                  </div>
+                </div>
+              </div>
+              <button class="btn btn-sm btn-outline-primary mt-1" onclick="agregarMaterialRow()">
+                <i class="bi bi-plus"></i> Agregar Material
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary" onclick="guardarCotizacion()">Guardar Cotización</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detalle Cotización -->
+  <div class="modal fade" id="detalleCotizacionModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Detalle de Cotización</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="detalleCotizacionBody">
+        </div>
+        <div class="modal-footer" id="detalleCotizacionFooter">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Alta Rápida Cliente -->
+  <div class="modal fade" id="altaClienteModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Nuevo Cliente</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div id="clienteError" class="alert alert-danger d-none"></div>
+          <div class="mb-3">
+            <label class="form-label">Nombre Completo *</label>
+            <input type="text" class="form-control" id="cliNombre">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Teléfono *</label>
+            <input type="text" class="form-control" id="cliTelefono">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" id="cliEmail">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">CI / RUC</label>
+            <input type="text" class="form-control" id="cliCiRuc">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary" onclick="guardarCliente()">Guardar Cliente</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cotizaciones.js"></script>
+</body>
+</html>

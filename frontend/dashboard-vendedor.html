@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Vendedor - Disfrazarte</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <h4>Disfrazarte</h4>
+      <small>Panel Vendedor</small>
+    </div>
+    <nav>
+      <a href="dashboard-vendedor.html" class="nav-link active"><i class="bi bi-house-door"></i> Dashboard</a>
+      <a href="cotizaciones.html" class="nav-link"><i class="bi bi-file-text"></i> Cotizaciones</a>
+      <a href="ventas.html" class="nav-link"><i class="bi bi-cart"></i> Ventas / POS</a>
+      <a href="inventario.html" class="nav-link"><i class="bi bi-box-seam"></i> Inventario</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="userAvatar">V</div>
+        <div>
+          <div class="user-name" id="userName">Vendedor</div>
+          <div class="user-role" id="userRole">VENDEDOR</div>
+        </div>
+      </div>
+      <hr class="my-2" style="border-color: rgba(255,255,255,0.1);">
+      <a href="#" class="nav-link" id="logoutBtn"><i class="bi bi-box-arrow-left"></i> Cerrar sesión</a>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="page-header">
+      <div>
+        <button class="sidebar-toggle" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+        <h2>Dashboard</h2>
+      </div>
+      <div>
+        <span class="text-muted" id="fechaActual"></span>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <div class="stat-card purple">
+            <i class="bi bi-file-text stat-icon"></i>
+            <div class="stat-number" id="pendientesCount">0</div>
+            <div class="stat-label">Cotizaciones Pendientes</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="stat-card green">
+            <i class="bi bi-cart-check stat-icon"></i>
+            <div class="stat-number" id="ventasHoyCount">0</div>
+            <div class="stat-label">Ventas de Hoy</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="stat-card gold">
+            <i class="bi bi-currency-dollar stat-icon"></i>
+            <div class="stat-number" id="totalHoy">$0</div>
+            <div class="stat-label">Total Vendido Hoy</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <span>Mis Cotizaciones Recientes</span>
+              <a href="cotizaciones.html" class="btn btn-sm btn-outline-primary">Ver todas</a>
+            </div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table mb-0">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Cliente</th>
+                      <th>Personaje</th>
+                      <th>Estado</th>
+                      <th>Total</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recentCotizaciones">
+                    <tr><td colspan="5" class="text-center text-muted">Cargando...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header">
+              <span>Acciones Rápidas</span>
+            </div>
+            <div class="card-body">
+              <div class="d-grid gap-2">
+                <a href="cotizaciones.html?action=nueva" class="btn btn-primary">
+                  <i class="bi bi-plus-circle"></i> Nueva Cotización
+                </a>
+                <a href="ventas.html" class="btn btn-success">
+                  <i class="bi bi-cart-plus"></i> Nueva Venta
+                </a>
+                <a href="inventario.html" class="btn btn-outline-primary">
+                  <i class="bi bi-search"></i> Consultar Inventario
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard-vendedor.js"></script>
+</body>
+</html>
