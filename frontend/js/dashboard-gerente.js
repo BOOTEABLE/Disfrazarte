@@ -6,34 +6,36 @@ document.addEventListener('DOMContentLoaded', function () {
 
 async function cargarMetricasGerente() {
   try {
-    // Llamadas paralelas a los endpoints existentes de tu backend
-    const [cotizaciones, ventas, inventario] = await Promise.all([
+    // 1. Traemos las cotizaciones y el inventario en paralelo
+    const [cotizaciones, inventario] = await Promise.all([
       apiFetch('/cotizaciones').catch(() => []),
-      apiFetch('/ventas').catch(() => []),
       apiFetch('/inventario/materiales').catch(() => [])
     ]);
 
-    // 1. Cotizaciones Pendientes y En Producción
+    // 2. Cotizaciones Pendientes y En Producción (o Aprobadas)
     const pendientes = cotizaciones.filter(c => c.estado === 'PENDIENTE').length;
-    const produccion = cotizaciones.filter(c => c.estado === 'EN_PRODUCCION').length;
+    const produccion = cotizaciones.filter(c => c.estado === 'EN_PRODUCCION' || c.estado === 'APROBADA').length;
 
     document.getElementById('pendientesCount').textContent = pendientes;
     document.getElementById('produccionCount').textContent = produccion;
 
-    // 2. Ventas del Mes actual
+    // 3. Consideramos "Ventas" a las cotizaciones que estén FACTURADAS, PAGADAS o APROBADAS
+    const ventas = cotizaciones.filter(c => c.estado === 'FACTURADA' || c.estado === 'PAGADA' || c.estado === 'APROBADA');
+
+    // Ventas del Mes actual
     const ahora = new Date();
     const mesActual = ahora.getMonth();
     const anioActual = ahora.getFullYear();
 
     const ventasDelMes = ventas.filter(v => {
-      const fechaVenta = new Date(v.fecha);
+      const fechaVenta = new Date(v.fecha || v.created_at);
       return fechaVenta.getMonth() === mesActual && fechaVenta.getFullYear() === anioActual;
     });
 
-    const totalMes = ventasDelMes.reduce((acc, v) => acc + parseFloat(v.total || 0), 0);
+    const totalMes = ventasDelMes.reduce((acc, v) => acc + parseFloat(v.total_estimado || v.total || 0), 0);
     document.getElementById('ventasMes').textContent = formatMoney(totalMes);
 
-    // 3. Alertas de Stock Bajo
+    // 4. Alertas de Stock Bajo
     const alertas = inventario.filter(i => parseFloat(i.cantidad_metros || i.cantidad || 0) <= parseFloat(i.nivel_minimo));
     document.getElementById('alertasCount').textContent = alertas.length;
 
@@ -52,7 +54,7 @@ async function cargarMetricasGerente() {
       `).join('');
     }
 
-    // 4. Gráfico de Ventas de los Últimos Días
+    // 5. Gráfico de Ventas de los Últimos Días
     renderizarGraficoVentas(ventas);
 
   } catch (error) {
@@ -71,7 +73,6 @@ async function cargarMaterialesRecientes() {
       return;
     }
 
-    // Tomamos los últimos 5 materiales añadidos o recientes
     const recientes = inventario.slice(-5).reverse();
 
     tbody.innerHTML = recientes.map(m => `
@@ -122,14 +123,14 @@ function renderizarGraficoVentas(ventas) {
   const ctx = document.getElementById('ventasChart');
   if (!ctx) return;
 
-  // Agrupar ventas por fecha
   const ventasPorFecha = {};
   ventas.forEach(v => {
-    const fecha = v.fecha ? v.fecha.split('T')[0] : 'Desconocida';
-    ventasPorFecha[fecha] = (ventasPorFecha[fecha] || 0) + parseFloat(v.total || 0);
+    const fechaCruda = v.fecha || v.created_at;
+    const fecha = fechaCruda ? fechaCruda.split('T')[0] : 'Desconocida';
+    ventasPorFecha[fecha] = (ventasPorFecha[fecha] || 0) + parseFloat(v.total_estimado || v.total || 0);
   });
 
-  const fechas = Object.keys(ventasPorFecha).sort().slice(-7); // Últimos 7 días con movimiento
+  const fechas = Object.keys(ventasPorFecha).sort().slice(-7);
   const montos = fechas.map(f => ventasPorFecha[f]);
 
   if (window.miGraficoVentas) {
