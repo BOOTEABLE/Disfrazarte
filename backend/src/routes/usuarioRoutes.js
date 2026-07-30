@@ -43,3 +43,4 @@ router.post('/', upload.single('foto'), usuarioController.crear);
 router.patch('/:id/estado', usuarioController.cambiarEstado);
 
 module.exports = router;
+// actualizar ruta
