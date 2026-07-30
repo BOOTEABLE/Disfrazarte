@@ -2,6 +2,8 @@
 
 Sistema web completo desarrollado para la gestión de inventario textil, control de cotizaciones, punto de venta (POS), gestión de empleados y generación de reportes gerenciales.
 
+🌐 **Enlace en Producción (Frontend):** [https://disfrazarte-ten.vercel.app/](https://disfrazarte-ten.vercel.app/)
+
 ---
 
 ## 🚀 Tecnologías Utilizadas
@@ -13,7 +15,7 @@ Este proyecto utiliza una arquitectura separada entre Frontend y Backend:
 * **Base de Datos:** MySQL.
 * **Seguridad y Autenticación:** JWT (JSON Web Tokens), Bcryptjs para el cifrado de contraseñas.
 * **Despliegue (Cloud):** 
-  * **Frontend:** Vercel (`https://disfrazarte.vercel.app`)
+  * **Frontend:** Vercel ([https://disfrazarte-ten.vercel.app/](https://disfrazarte-ten.vercel.app/))
   * **Backend & Base de Datos:** Railway (`https://disfrazarte-production.up.railway.app`)
 
 ---
