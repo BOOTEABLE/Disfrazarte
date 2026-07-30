@@ -56,7 +56,7 @@ async function cargarCotizacionesProduccion() {
     const data = await apiFetch('/cotizaciones?estado=EN_PRODUCCION');
     const sel = document.getElementById('vtaCotizacion');
     sel.innerHTML = '<option value="">Seleccionar cotización...</option>' +
-      data.map(c => `<option value="${c.id}">${c.numero_doc} - ${c.cliente_nombre} (${c.personaje}) - ${formatMoney(c.total_estimado)}</option>`).join('');
+      data.map(c => `<option value="${c.id}">${c.numero_doc || 'COT#' + c.id} - ${c.cliente || 'Cliente'} - ${formatMoney(c.total_estimado)}</option>`).join('');
   } catch (err) {
     console.error('Error cargando cotizaciones:', err);
   }
