@@ -138,10 +138,14 @@ async function guardarCotizacion() {
     const personaje = document.getElementById('txtPersonaje').value.trim();
     const tamano = document.getElementById('selTamano').value;
     const especificaciones = document.getElementById('txtEspecificaciones').value.trim();
+    
+    // Captura correcta del total estimado desde el formulario
     const total_estimado = parseFloat(document.getElementById('txtTotalEstimado').value) || 0;
+
     if (!numero_doc || !cliente_id || !personaje) {
       throw new Error('Complete los campos obligatorios: Documento, Cliente y Personaje');
     }
+
     const materiales = [];
     document.querySelectorAll('.material-row').forEach(row => {
       const sel = row.querySelector('.material-select');
@@ -150,10 +154,12 @@ async function guardarCotizacion() {
         materiales.push({ material_textil_id: parseInt(sel.value), cantidad_requerida: parseFloat(cant.value) });
       }
     });
+
     const result = await apiFetch('/cotizaciones', {
       method: 'POST',
       body: JSON.stringify({ numero_doc, cliente_id, personaje, tamano, especificaciones, total_estimado, materiales }),
     });
+
     cotizacionModal.hide();
     showToast('Cotización creada exitosamente', 'success');
     cargarCotizaciones();

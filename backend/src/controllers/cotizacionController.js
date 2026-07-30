@@ -32,19 +32,34 @@ exports.listar = async (req, res) => {
 
 exports.crear = async (req, res) => {
   try {
-    const { numero_doc, cliente_id, personaje, tamano, especificaciones, materiales } = req.body;
+    const { numero_doc, cliente_id, personaje, tamano, especificaciones, materiales, total_estimado } = req.body;
     const vendedor_id = req.usuario.id;
+    
     if (!numero_doc || !cliente_id || !personaje || !tamano) {
       return res.status(400).json({ error: 'Faltan campos obligatorios: numero_doc, cliente_id, personaje, tamano' });
     }
+    
     const [docExists] = await pool.query('SELECT id FROM documento WHERE numero_doc = ?', [numero_doc]);
     if (docExists.length > 0) {
       return res.status(409).json({ error: 'El número de documento ya existe' });
     }
+
+    // 1. Llamamos al procedimiento almacenado con sus 6 parámetros originales
     const [result] = await pool.query('CALL sp_crear_cotizacion(?, ?, ?, ?, ?, ?)', [
       numero_doc, cliente_id, vendedor_id, personaje, tamano, especificaciones || null,
     ]);
+    
     const cotizacion_id = result[0][0].cotizacion_id;
+
+    // 2. Actualizamos el precio total y calculamos el anticipo del 50% con una consulta segura
+    const precioFinal = parseFloat(total_estimado) || 0;
+    const anticipoFinal = precioFinal * 0.50;
+    
+    await pool.query('UPDATE cotizacion SET total_estimado = ?, monto_anticipo = ? WHERE id = ?', [
+      precioFinal, anticipoFinal, cotizacion_id
+    ]);
+
+    // 3. Insertamos los materiales si existen
     if (materiales && Array.isArray(materiales) && materiales.length > 0) {
       for (const mat of materiales) {
         await pool.query('CALL sp_agregar_material_cotizacion(?, ?, ?)', [
@@ -52,6 +67,7 @@ exports.crear = async (req, res) => {
         ]);
       }
     }
+    
     res.status(201).json({ id: cotizacion_id, estado: 'PENDIENTE' });
   } catch (err) {
     console.error('Error al crear cotización:', err);
