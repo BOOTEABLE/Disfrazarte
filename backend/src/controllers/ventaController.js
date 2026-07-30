@@ -18,9 +18,13 @@ exports.listar = async (req, res) => {
       WHERE 1 = 1
     `;
     const params = [];
+    
     if (vendedor_id)  { sql += ' AND v.vendedor_id = ?';  params.push(vendedor_id); }
-    if (fecha_desde)  { sql += ' AND v.creado_en >= ?';   params.push(fecha_desde); }
-    if (fecha_hasta)  { sql += ' AND v.creado_en <= ?';   params.push(fecha_hasta); }
+    
+    // AQUÍ ESTÁ LA CORRECCIÓN: Agregamos DATE() para ignorar las horas
+    if (fecha_desde)  { sql += ' AND DATE(v.creado_en) >= ?';   params.push(fecha_desde); }
+    if (fecha_hasta)  { sql += ' AND DATE(v.creado_en) <= ?';   params.push(fecha_hasta); }
+    
     sql += ' ORDER BY v.creado_en DESC';
 
     const [rows] = await pool.query(sql, params);

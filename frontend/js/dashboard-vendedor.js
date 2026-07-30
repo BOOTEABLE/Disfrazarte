@@ -8,11 +8,15 @@ document.addEventListener('DOMContentLoaded', function () {
 async function cargarResumen() {
   try {
     const user = getCurrentUser();
+    
+    // Volvemos a UTC para que coincida exactamente con la fecha que MySQL guardó
     const hoy = new Date().toISOString().split('T')[0];
+
     const [cotizaciones, ventas] = await Promise.all([
       apiFetch(`/cotizaciones?estado=PENDIENTE&vendedor_id=${user.id}`),
       apiFetch(`/ventas?vendedor_id=${user.id}&fecha_desde=${hoy}&fecha_hasta=${hoy}`),
     ]);
+    
     document.getElementById('pendientesCount').textContent = cotizaciones.length;
     document.getElementById('ventasHoyCount').textContent = ventas.length;
     const totalHoy = ventas.reduce((s, v) => s + parseFloat(v.total || 0), 0);
