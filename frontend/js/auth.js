@@ -73,6 +73,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (sidebarNav) {
       const links = [
         { href: user.rol === 'GERENTE' ? 'dashboard-gerente.html' : 'dashboard-vendedor.html', icon: 'house-door', text: 'Dashboard' },
+        { href: 'clientes.html', icon: 'person-lines-fill', text: 'Clientes' },
         { href: 'cotizaciones.html', icon: 'file-text', text: 'Cotizaciones' },
         { href: 'ventas.html', icon: 'cart', text: 'Ventas / POS' },
         { href: 'inventario.html', icon: 'box-seam', text: 'Inventario' },

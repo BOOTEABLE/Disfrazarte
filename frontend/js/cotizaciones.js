@@ -28,15 +28,14 @@ async function cargarCotizaciones() {
     const data = await apiFetch(url);
     const tbody = document.getElementById('cotizacionesTableBody');
     if (data.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted">No se encontraron cotizaciones</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">No se encontraron cotizaciones</td></tr>';
       return;
     }
     tbody.innerHTML = data.map(c => `
       <tr>
-        <td><strong>${c.numero_doc}</strong></td>
-        <td>${c.cliente_nombre}</td>
-        <td>${c.personaje}</td>
-        <td>${c.vendedor_nombre}</td>
+        <td><strong>#${c.id}</strong></td>
+        <td>${c.cliente}</td>
+        <td>${c.vendedor}</td>
         <td>${formatMoney(c.total_estimado)}</td>
         <td><span class="badge-estado ${c.estado}">${c.estado}</span></td>
         <td>${new Date(c.creado_en).toLocaleDateString()}</td>
@@ -48,7 +47,7 @@ async function cargarCotizaciones() {
       </tr>
     `).join('');
   } catch (err) {
-    document.getElementById('cotizacionesTableBody').innerHTML = `<tr><td colspan="8" class="text-center text-danger">${err.message}</td></tr>`;
+    document.getElementById('cotizacionesTableBody').innerHTML = `<tr><td colspan="7" class="text-center text-danger">${err.message}</td></tr>`;
   }
 }
 

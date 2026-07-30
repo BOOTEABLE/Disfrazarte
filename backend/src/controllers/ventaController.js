@@ -2,39 +2,32 @@ const pool = require('../config/db');
 
 exports.listar = async (req, res) => {
   try {
-    const { fecha_desde, fecha_hasta, vendedor_id } = req.query;
-    let query = `
-      SELECT cv.id, cv.metodo_pago, cv.subtotal, cv.impuesto, cv.descuento, cv.total, cv.creado_en,
-             d.numero_doc, d.fecha_emision,
-             cl.nombre_completo AS cliente_nombre, cl.ci_ruc AS cliente_ci_ruc,
-             u.nombre_completo AS vendedor_nombre,
-             c.id AS cotizacion_id
-      FROM comprobante_venta cv
-      JOIN documento d ON cv.documento_id = d.id
-      JOIN cliente cl ON cv.cliente_id = cl.id
-      JOIN usuario u ON cv.vendedor_id = u.id
-      JOIN cotizacion c ON cv.cotizacion_id = c.id
-      WHERE 1=1
+    const { fecha_desde, fecha_hasta } = req.query;
+    let { vendedor_id } = req.query;
+
+    if (req.user.rol === 'VENDEDOR') {
+      vendedor_id = req.user.id;
+    }
+
+    let sql = `
+      SELECT v.id, v.metodo_pago, v.subtotal, v.impuesto, v.descuento, v.total, v.creado_en,
+             cli.nombre_completo AS cliente, u.nombre_completo AS vendedor
+      FROM comprobante_venta v
+      JOIN cliente cli ON cli.id = v.cliente_id
+      JOIN usuario u ON u.id = v.vendedor_id
+      WHERE 1 = 1
     `;
     const params = [];
-    if (fecha_desde) {
-      query += ' AND cv.creado_en >= ?';
-      params.push(fecha_desde);
-    }
-    if (fecha_hasta) {
-      query += ' AND cv.creado_en <= ?';
-      params.push(fecha_hasta + ' 23:59:59');
-    }
-    if (vendedor_id) {
-      query += ' AND cv.vendedor_id = ?';
-      params.push(vendedor_id);
-    }
-    query += ' ORDER BY cv.creado_en DESC';
-    const [rows] = await pool.query(query, params);
+    if (vendedor_id)  { sql += ' AND v.vendedor_id = ?';  params.push(vendedor_id); }
+    if (fecha_desde)  { sql += ' AND v.creado_en >= ?';   params.push(fecha_desde); }
+    if (fecha_hasta)  { sql += ' AND v.creado_en <= ?';   params.push(fecha_hasta); }
+    sql += ' ORDER BY v.creado_en DESC';
+
+    const [rows] = await pool.query(sql, params);
     res.json(rows);
   } catch (err) {
-    console.error('Error al listar ventas:', err);
-    res.status(500).json({ error: 'Error interno del servidor' });
+    console.error('Error en listVentas:', err);
+    res.status(500).json({ error: 'Error al listar ventas' });
   }
 };
 

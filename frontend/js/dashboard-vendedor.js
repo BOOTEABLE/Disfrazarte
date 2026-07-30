@@ -29,14 +29,13 @@ async function cargarCotizacionesRecientes() {
     const tbody = document.getElementById('recentCotizaciones');
     const recientes = cotizaciones.slice(0, 5);
     if (recientes.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No hay cotizaciones aún</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No hay cotizaciones aún</td></tr>';
       return;
     }
     tbody.innerHTML = recientes.map(c => `
       <tr>
-        <td>${c.numero_doc}</td>
-        <td>${c.cliente_nombre}</td>
-        <td>${c.personaje}</td>
+        <td>#${c.id}</td>
+        <td>${c.cliente}</td>
         <td><span class="badge-estado ${c.estado}">${c.estado}</span></td>
         <td>${formatMoney(c.total_estimado)}</td>
       </tr>

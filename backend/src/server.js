@@ -4,7 +4,7 @@ const path = require('path');
 require('dotenv').config();
 
 const authRoutes = require('./routes/authRoutes');
-const clienteRoutes = require('./routes/clienteRoutes');
+const clientesRoutes = require('./routes/clientes.routes');
 const cotizacionRoutes = require('./routes/cotizacionRoutes');
 const inventarioRoutes = require('./routes/inventarioRoutes');
 const ventaRoutes = require('./routes/ventaRoutes');
@@ -20,7 +20,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 
 app.use('/api/auth', authRoutes);
-app.use('/api/clientes', clienteRoutes);
+app.use('/api/clientes', clientesRoutes);
 app.use('/api/cotizaciones', cotizacionRoutes);
 app.use('/api/inventario', inventarioRoutes);
 app.use('/api/ventas', ventaRoutes);

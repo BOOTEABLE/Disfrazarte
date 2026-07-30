@@ -2,35 +2,31 @@ const pool = require('../config/db');
 
 exports.listar = async (req, res) => {
   try {
-    const { estado, vendedor_id } = req.query;
-    let query = `
+    const { estado } = req.query;
+    let { vendedor_id } = req.query;
+
+    if (req.user.rol === 'VENDEDOR') {
+      vendedor_id = req.user.id;
+    }
+
+    let sql = `
       SELECT c.id, c.estado, c.total_estimado, c.monto_anticipo, c.creado_en,
-             d.numero_doc, d.fecha_emision,
-             cl.nombre_completo AS cliente_nombre, cl.telefono AS cliente_telefono,
-             u.nombre_completo AS vendedor_nombre,
-             b.personaje, b.tamano
+             cli.nombre_completo AS cliente, u.nombre_completo AS vendedor
       FROM cotizacion c
-      JOIN documento d ON c.documento_id = d.id
-      JOIN cliente cl ON c.cliente_id = cl.id
-      JOIN usuario u ON c.vendedor_id = u.id
-      JOIN botarga b ON b.cotizacion_id = c.id
-      WHERE 1=1
+      JOIN cliente cli ON cli.id = c.cliente_id
+      JOIN usuario u ON u.id = c.vendedor_id
+      WHERE 1 = 1
     `;
     const params = [];
-    if (estado) {
-      query += ' AND c.estado = ?';
-      params.push(estado);
-    }
-    if (vendedor_id) {
-      query += ' AND c.vendedor_id = ?';
-      params.push(vendedor_id);
-    }
-    query += ' ORDER BY c.creado_en DESC';
-    const [rows] = await pool.query(query, params);
+    if (vendedor_id) { sql += ' AND c.vendedor_id = ?'; params.push(vendedor_id); }
+    if (estado)      { sql += ' AND c.estado = ?';      params.push(estado); }
+    sql += ' ORDER BY c.creado_en DESC';
+
+    const [rows] = await pool.query(sql, params);
     res.json(rows);
   } catch (err) {
-    console.error('Error al listar cotizaciones:', err);
-    res.status(500).json({ error: 'Error interno del servidor' });
+    console.error('Error en listCotizaciones:', err);
+    res.status(500).json({ error: 'Error al listar cotizaciones' });
   }
 };
 

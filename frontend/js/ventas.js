@@ -32,9 +32,9 @@ async function cargarVentas() {
     }
     tbody.innerHTML = data.map(v => `
       <tr>
-        <td><strong>${v.numero_doc}</strong></td>
-        <td>${v.cliente_nombre}</td>
-        <td>${v.vendedor_nombre}</td>
+        <td><strong>#${v.id}</strong></td>
+        <td>${v.cliente}</td>
+        <td>${v.vendedor}</td>
         <td>${formatMoney(v.subtotal)}</td>
         <td>${formatMoney(v.impuesto)}</td>
         <td>${formatMoney(v.descuento)}</td>
