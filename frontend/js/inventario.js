@@ -113,7 +113,18 @@ async function guardarNuevoMaterial() {
 }
 
 async function eliminarMaterial(id) {
-  if (!confirm('¿Está seguro de eliminar este material?')) return;
+  const confirmacion = await Swal.fire({
+    title: '¿Eliminar material?',
+    text: 'Esta acción no se puede deshacer. El material se eliminará permanentemente del inventario.',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#ef4444',
+    cancelButtonColor: '#6b7280',
+    confirmButtonText: 'Sí, eliminar',
+    cancelButtonText: 'Cancelar',
+    reverseButtons: true,
+  });
+  if (!confirmacion.isConfirmed) return;
   try {
     await apiFetch(`/inventario/materiales/${id}`, { method: 'DELETE' });
     showToast('Material eliminado', 'success');

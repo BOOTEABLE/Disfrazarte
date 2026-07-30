@@ -229,7 +229,18 @@ async function verDetalle(id) {
 }
 
 async function aprobarCotizacion(id) {
-  if (!confirm('¿Está seguro de aprobar esta cotización? Se descontará el material del inventario.')) return;
+  const confirmacion = await Swal.fire({
+    title: '¿Aprobar cotización?',
+    text: 'Se descontará el material del inventario y la cotización pasará a estado EN_PRODUCCION.',
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonColor: '#10b981',
+    cancelButtonColor: '#6b7280',
+    confirmButtonText: 'Sí, aprobar',
+    cancelButtonText: 'Cancelar',
+    reverseButtons: true,
+  });
+  if (!confirmacion.isConfirmed) return;
   try {
     await apiFetch(`/cotizaciones/${id}/aprobar`, { method: 'POST' });
     showToast('Cotización aprobada. Estado: EN_PRODUCCION', 'success');
@@ -242,8 +253,18 @@ async function aprobarCotizacion(id) {
 
 // AQUÍ SE INTEGRÓ LA FUNCIÓN DE CANCELAR
 async function cancelarCotizacion(id) {
-  if (!confirm('¿Estás seguro de cancelar esta cotización? Esta acción no se puede deshacer.')) return;
-  
+  const confirmacion = await Swal.fire({
+    title: '¿Cancelar cotización?',
+    text: 'Esta acción no se puede deshacer. La cotización y sus materiales asociados quedarán anulados.',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#ef4444',
+    cancelButtonColor: '#6b7280',
+    confirmButtonText: 'Sí, cancelar',
+    cancelButtonText: 'Volver',
+    reverseButtons: true,
+  });
+  if (!confirmacion.isConfirmed) return;
   try {
     await apiFetch(`/cotizaciones/${id}/cancelar`, { method: 'PUT' });
     showToast('Cotización cancelada exitosamente', 'success');
