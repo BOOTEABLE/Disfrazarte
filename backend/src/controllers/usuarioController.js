@@ -64,3 +64,53 @@ exports.cambiarEstado = async (req, res) => {
     res.status(500).json({ error: 'Error interno del servidor' });
   }
 };
+exports.cambiarPassword = async (req, res) => {
+  try {
+    const { passActual, passNueva } = req.body;
+    // req.usuario viene del token configurado en auth.js
+    const usuarioId = req.usuario.id; 
+
+    // 1. Buscar la contraseña actual encriptada en la BD
+    const [rows] = await pool.query('SELECT password_hash FROM usuario WHERE id = ?', [usuarioId]);
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Usuario no encontrado' });
+    }
+
+    // 2. Comparar si la contraseña que ingresó coincide con la actual
+    const match = await bcrypt.compare(passActual, rows[0].password_hash);
+    if (!match) {
+      return res.status(400).json({ error: 'La contraseña actual es incorrecta' });
+    }
+
+    // 3. Encriptar la nueva contraseña
+    const salt = await bcrypt.genSalt(10);
+    const nuevoHash = await bcrypt.hash(passNueva, salt);
+
+    // 4. Guardar la nueva contraseña en la BD
+    await pool.query('UPDATE usuario SET password_hash = ? WHERE id = ?', [nuevoHash, usuarioId]);
+    res.json({ mensaje: 'Contraseña actualizada correctamente' });
+
+  } catch (err) {
+    console.error('Error al cambiar contraseña:', err);
+    res.status(500).json({ error: 'Error interno del servidor' });
+  }
+};
+
+exports.cambiarFoto = async (req, res) => {
+  try {
+    const usuarioId = req.usuario.id;
+
+    if (!req.file) {
+      return res.status(400).json({ error: 'No se seleccionó ninguna imagen' });
+    }
+
+    // Armar la ruta donde se guardó y actualizar la BD
+    const foto_perfil = '/uploads/' + req.file.filename;
+    await pool.query('UPDATE usuario SET foto_perfil = ? WHERE id = ?', [foto_perfil, usuarioId]);
+    
+    res.json({ mensaje: 'Foto de perfil actualizada exitosamente', foto_perfil });
+  } catch (err) {
+    console.error('Error al cambiar foto:', err);
+    res.status(500).json({ error: 'Error interno del servidor' });
+  }
+};

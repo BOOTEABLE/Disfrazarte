@@ -1,7 +1,4 @@
-const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-  ? 'http://localhost:3000/api'
-  : 'https://disfrazarte-production.up.railway.app/api';
-  
+const API_URL = 'http://localhost:3000/api';
 function getToken() {
   return localStorage.getItem('disfrazarte_token');
 }
@@ -67,7 +64,16 @@ document.addEventListener('DOMContentLoaded', function () {
     const nameEl = document.getElementById('userName');
     const roleEl = document.getElementById('userRole');
     const sidebarRoleLabel = document.getElementById('sidebarRoleLabel');
-    if (avatar) avatar.textContent = user.nombre_completo.charAt(0).toUpperCase();
+    
+    // AQUÍ ESTÁ EL CAMBIO PARA MOSTRAR LA IMAGEN DE PERFIL O LA INICIAL
+    if (avatar) {
+      if (user.foto_perfil) {
+        avatar.innerHTML = `<img src="http://localhost:3000${user.foto_perfil}" alt="Perfil" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+      } else {
+        avatar.textContent = user.nombre_completo.charAt(0).toUpperCase();
+      }
+    }
+
     if (nameEl) nameEl.textContent = user.nombre_completo;
     if (roleEl) roleEl.textContent = user.rol;
     if (sidebarRoleLabel) sidebarRoleLabel.textContent = user.rol === 'GERENTE' ? 'Panel Gerente' : 'Panel Vendedor';
@@ -148,4 +154,81 @@ function showToast(msg, type) {
   el.innerHTML = `<div class="d-flex"><div class="toast-body">${msg}</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>`;
   document.getElementById('toastContainer').appendChild(el);
   setTimeout(() => { el.remove(); }, 4000);
+}
+
+// Función para cambiar la contraseña
+async function guardarPassword() {
+  const passActual = document.getElementById('passActual').value;
+  const passNueva = document.getElementById('passNueva').value;
+  const passConfirma = document.getElementById('passConfirma').value;
+
+  if (!passActual || !passNueva || !passConfirma) {
+    return Swal.fire('Atención', 'Todos los campos son obligatorios', 'warning');
+  }
+
+  if (passNueva !== passConfirma) {
+    return Swal.fire('Error', 'Las contraseñas nuevas no coinciden', 'error');
+  }
+
+  try {
+    await apiFetch('/usuarios/cambiar-password', {
+      method: 'POST',
+      body: JSON.stringify({ passActual, passNueva }) 
+    });
+
+    const modalElement = document.getElementById('modalCambiarPassword');
+    const modal = bootstrap.Modal.getInstance(modalElement) || new bootstrap.Modal(modalElement);
+    modal.hide();
+    document.getElementById('formCambiarPassword').reset();
+
+    Swal.fire('¡Listo!', 'Tu contraseña ha sido actualizada', 'success');
+  } catch (error) {
+    Swal.fire('Error', error.message || 'No se pudo cambiar la contraseña', 'error');
+  }
+}
+
+// Función para guardar la foto de perfil
+async function guardarFoto() {
+  const fileInput = document.getElementById('inputFotoPerfil');
+  
+  if (!fileInput.files || fileInput.files.length === 0) {
+    return Swal.fire('Atención', 'Por favor selecciona una imagen', 'warning');
+  }
+
+  const formData = new FormData();
+  formData.append('fotoPerfil', fileInput.files[0]);
+
+  try {
+    const token = getToken(); 
+    const res = await fetch(`${API_URL}/usuarios/cambiar-foto`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`
+      },
+      body: formData
+    });
+
+    const data = await res.json();
+    
+    if (!res.ok) throw new Error(data.error || 'Error al subir la imagen');
+
+    // Actualizamos también el objeto en localStorage para que la foto persista sin tener que reloguear
+    const user = getCurrentUser();
+    if (user && data.foto_perfil) {
+      user.foto_perfil = data.foto_perfil;
+      localStorage.setItem('disfrazarte_user', JSON.stringify(user));
+    }
+
+    const modalElement = document.getElementById('modalCambiarFoto');
+    const modal = bootstrap.Modal.getInstance(modalElement) || new bootstrap.Modal(modalElement);
+    modal.hide();
+    document.getElementById('formCambiarFoto').reset();
+
+    Swal.fire('¡Genial!', 'Tu foto de perfil se actualizó', 'success');
+    
+    setTimeout(() => location.reload(), 1500);
+
+  } catch (error) {
+    Swal.fire('Error', error.message || 'No se pudo actualizar la foto', 'error');
+  }
 }
