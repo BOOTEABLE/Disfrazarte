@@ -206,18 +206,11 @@ async function guardarFoto() {
   formData.append('fotoPerfil', fileInput.files[0]);
 
   try {
-    const token = getToken(); 
-    const res = await fetch(`${API_URL}/usuarios/cambiar-foto`, {
+    // Usamos apiFetch en lugar de fetch directo para respetar las políticas de seguridad y el token
+    const data = await apiFetch('/usuarios/cambiar-foto', {
       method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${token}`
-      },
-      body: formData
+      body: formData // apiFetch detecta automáticamente que es FormData y omite el Content-Type JSON
     });
-
-    const data = await res.json();
-    
-    if (!res.ok) throw new Error(data.error || 'Error al subir la imagen');
 
     const user = getCurrentUser();
     if (user && data.foto_perfil) {
@@ -237,4 +230,4 @@ async function guardarFoto() {
   } catch (error) {
     Swal.fire('Error', error.message || 'No se pudo actualizar la foto', 'error');
   }
-} 
+}
