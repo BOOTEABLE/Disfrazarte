@@ -140,3 +140,22 @@ exports.obtener = async (req, res) => {
     res.status(500).json({ error: 'Error interno del servidor' });
   }
 };
+exports.cancelar = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const [rows] = await pool.query('SELECT estado FROM cotizacion WHERE id = ?', [id]);
+    
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Cotización no encontrada' });
+    }
+    if (rows[0].estado !== 'PENDIENTE') {
+      return res.status(400).json({ error: 'Solo se pueden cancelar cotizaciones en estado PENDIENTE' });
+    }
+
+    await pool.query('UPDATE cotizacion SET estado = "CANCELADA" WHERE id = ?', [id]);
+    res.json({ mensaje: 'Cotización cancelada correctamente' });
+  } catch (err) {
+    console.error('Error al cancelar cotización:', err);
+    res.status(500).json({ error: 'Error interno del servidor' });
+  }
+};

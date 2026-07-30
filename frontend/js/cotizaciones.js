@@ -31,6 +31,8 @@ async function cargarCotizaciones() {
       tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">No se encontraron cotizaciones</td></tr>';
       return;
     }
+    
+    // AQUÍ SE INTEGRARON LOS BOTONES NUEVOS
     tbody.innerHTML = data.map(c => `
       <tr>
         <td><strong>#${c.id}</strong></td>
@@ -42,6 +44,7 @@ async function cargarCotizaciones() {
         <td>
           <button class="btn btn-sm btn-outline-primary" onclick="verDetalle(${c.id})"><i class="bi bi-eye"></i></button>
           ${c.estado === 'PENDIENTE' ? `<button class="btn btn-sm btn-outline-success" onclick="aprobarCotizacion(${c.id})"><i class="bi bi-check-lg"></i></button>` : ''}
+          ${c.estado === 'PENDIENTE' ? `<button class="btn btn-sm btn-outline-danger ms-1" onclick="cancelarCotizacion(${c.id})" title="Cancelar"><i class="bi bi-x-circle"></i></button>` : ''}
           ${c.estado === 'EN_PRODUCCION' ? `<a href="ventas.html?cotizacion=${c.id}" class="btn btn-sm btn-outline-info"><i class="bi bi-cart"></i></a>` : ''}
         </td>
       </tr>
@@ -139,7 +142,6 @@ async function guardarCotizacion() {
     const tamano = document.getElementById('selTamano').value;
     const especificaciones = document.getElementById('txtEspecificaciones').value.trim();
     
-    // Captura correcta del total estimado desde el formulario
     const total_estimado = parseFloat(document.getElementById('txtTotalEstimado').value) || 0;
 
     if (!numero_doc || !cliente_id || !personaje) {
@@ -233,6 +235,19 @@ async function aprobarCotizacion(id) {
     showToast('Cotización aprobada. Estado: EN_PRODUCCION', 'success');
     detalleModal.hide();
     cargarCotizaciones();
+  } catch (err) {
+    showToast(err.message, 'danger');
+  }
+}
+
+// AQUÍ SE INTEGRÓ LA FUNCIÓN DE CANCELAR
+async function cancelarCotizacion(id) {
+  if (!confirm('¿Estás seguro de cancelar esta cotización? Esta acción no se puede deshacer.')) return;
+  
+  try {
+    await apiFetch(`/cotizaciones/${id}/cancelar`, { method: 'PUT' });
+    showToast('Cotización cancelada exitosamente', 'success');
+    cargarCotizaciones(); // Recarga la tabla para actualizar el estado
   } catch (err) {
     showToast(err.message, 'danger');
   }
