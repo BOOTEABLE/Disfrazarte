@@ -24,7 +24,6 @@
       <a href="empleados.html" class="nav-link"><i class="bi bi-people"></i> Empleados</a>
     </nav>
     
-    <!-- MENÚ DESPLEGABLE DE USUARIO -->
     <div class="sidebar-footer dropup">
       <div class="user-info dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer; padding: 10px; border-radius: 8px;">
         <div class="user-avatar" id="userAvatar">G</div>
@@ -55,6 +54,7 @@
     </div>
 
     <div class="page-body">
+      <!-- Tarjetas Superiores -->
       <div class="row g-3 mb-4">
         <div class="col-md-3">
           <div class="stat-card purple">
@@ -86,17 +86,18 @@
         </div>
       </div>
 
-      <div class="row g-3">
+      <!-- Fila 1: Gráfico y Alertas -->
+      <div class="row g-3 mb-4">
         <div class="col-md-8">
-          <div class="card">
+          <div class="card h-100">
             <div class="card-header">Ventas de los Últimos Días</div>
             <div class="card-body">
-              <canvas id="ventasChart" height="250"></canvas>
+              <canvas id="ventasChart" height="230"></canvas>
             </div>
           </div>
         </div>
         <div class="col-md-4">
-          <div class="card">
+          <div class="card h-100">
             <div class="card-header">Alertas de Stock</div>
             <div class="card-body p-0">
               <div id="alertasList" class="list-group list-group-flush">
@@ -106,10 +107,95 @@
           </div>
         </div>
       </div>
+
+      <!-- Fila 2: Materiales Recientes y Top Vendedores -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <span><i class="bi bi-boxes me-2"></i> Materiales Recientemente Añadidos</span>
+              <a href="inventario.html" class="btn btn-sm btn-outline-primary">Ver inventario</a>
+            </div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table mb-0">
+                  <thead>
+                    <tr>
+                      <th>Material</th>
+                      <th>Stock Actual</th>
+                      <th>Mínimo</th>
+                    </tr>
+                  </thead>
+                  <tbody id="materialesRecientesList">
+                    <tr><td colspan="3" class="text-center text-muted">Cargando...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="card h-100">
+            <div class="card-header">
+              <span><i class="bi bi-award me-2"></i> Rendimiento de Empleados / Vendedores</span>
+            </div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table mb-0">
+                  <thead>
+                    <tr>
+                      <th>Empleado</th>
+                      <th>Rol</th>
+                      <th>Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody id="empleadosRendimientoList">
+                    <tr><td colspan="3" class="text-center text-muted">Cargando...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fila 3: Accesos Rápidos Gerenciales -->
+      <div class="row g-3">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header"><i class="bi bi-lightning-charge me-2"></i> Accesos Rápidos Gerenciales</div>
+            <div class="card-body">
+              <div class="row g-2">
+                <div class="col-md-3">
+                  <a href="empleados.html" class="btn btn-outline-primary w-100 py-2">
+                    <i class="bi bi-person-plus d-block fs-4 mb-1"></i> Gestionar Empleados
+                  </a>
+                </div>
+                <div class="col-md-3">
+                  <a href="reportes.html" class="btn btn-outline-success w-100 py-2">
+                    <i class="bi bi-file-earmark-pdf d-block fs-4 mb-1"></i> Generar Reportes
+                  </a>
+                </div>
+                <div class="col-md-3">
+                  <a href="inventario.html" class="btn btn-outline-warning w-100 py-2">
+                    <i class="bi bi-box-seam d-block fs-4 mb-1"></i> Control de Inventario
+                  </a>
+                </div>
+                <div class="col-md-3">
+                  <a href="cotizaciones.html" class="btn btn-outline-secondary w-100 py-2">
+                    <i class="bi bi-file-text d-block fs-4 mb-1"></i> Ver Cotizaciones
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- Modal Cambiar Contraseña -->
+  <!-- Modales de Perfil -->
   <div class="modal fade" id="modalCambiarPassword" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
@@ -141,7 +227,6 @@
     </div>
   </div>
 
-  <!-- Modal Cambiar Foto -->
   <div class="modal fade" id="modalCambiarFoto" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
