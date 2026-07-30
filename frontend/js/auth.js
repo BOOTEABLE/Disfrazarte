@@ -1,4 +1,11 @@
-const API_URL = 'http://localhost:3000/api';
+// Detección automática del entorno (Local vs Railway)
+const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  ? 'http://localhost:3000/api'
+  : 'https://disfrazarte-production.up.railway.app/api';
+
+// Base URL para las imágenes (quita el '/api' del final de la API_URL)
+const BASE_URL = API_URL.replace('/api', '');
+
 function getToken() {
   return localStorage.getItem('disfrazarte_token');
 }
@@ -65,10 +72,10 @@ document.addEventListener('DOMContentLoaded', function () {
     const roleEl = document.getElementById('userRole');
     const sidebarRoleLabel = document.getElementById('sidebarRoleLabel');
     
-    // AQUÍ ESTÁ EL CAMBIO PARA MOSTRAR LA IMAGEN DE PERFIL O LA INICIAL
+    // MOSTRAR LA FOTO DE PERFIL REAL O LA INICIAL DE FORMA DINÁMICA
     if (avatar) {
       if (user.foto_perfil) {
-        avatar.innerHTML = `<img src="http://localhost:3000${user.foto_perfil}" alt="Perfil" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+        avatar.innerHTML = `<img src="${BASE_URL}${user.foto_perfil}" alt="Perfil" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
       } else {
         avatar.textContent = user.nombre_completo.charAt(0).toUpperCase();
       }
@@ -212,7 +219,6 @@ async function guardarFoto() {
     
     if (!res.ok) throw new Error(data.error || 'Error al subir la imagen');
 
-    // Actualizamos también el objeto en localStorage para que la foto persista sin tener que reloguear
     const user = getCurrentUser();
     if (user && data.foto_perfil) {
       user.foto_perfil = data.foto_perfil;
@@ -231,4 +237,4 @@ async function guardarFoto() {
   } catch (error) {
     Swal.fire('Error', error.message || 'No se pudo actualizar la foto', 'error');
   }
-}
+} 
